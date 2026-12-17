@@ -27,13 +27,6 @@ func handleTCPConnection(port int) {
 			fmt.Println("Failed to send message:", err)
 			return
 		}
-		// Receive echoed message from the server
-		response, err := bufio.NewReader(conn).ReadString('\n')
-		if err != nil {
-			fmt.Println("Failed to receive message:", err)
-			return
-		}
-		fmt.Print("Server echo: " + response)
 	}
 }
 
@@ -64,14 +57,6 @@ func handleUDPConnection(port int) {
 			fmt.Println("Failed to send message:", err)
 			return
 		}
-		// Receive echoed message from the server
-		buffer := make([]byte, 1024)
-		n, err := conn.Read(buffer)
-		if err != nil {
-			fmt.Println("Failed to receive message:", err)
-			return
-		}
-		fmt.Print("Server echo: " + string(buffer[:n]))
 	}
 }
 

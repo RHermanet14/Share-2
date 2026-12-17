@@ -33,8 +33,6 @@ func handleTCPConnection(port int) {
 				break
 			}
 			fmt.Printf("Received message: %s", message)
-			// Echo the message back to the client
-			conn.Write([]byte("Echo: " + message))
 		}
 	}
 
@@ -66,16 +64,13 @@ func handleUDPConnection(port int) {
 		}
 		message := string(buffer[:n])
 		fmt.Printf("Received message from %s: %s", clientAddr, message)
-
-		// Echo the message back to the client
-		_, err = conn.WriteToUDP([]byte("Echo: "+message), clientAddr)
-		if err != nil {
-			fmt.Println("Failed to send message:", err)
-		}
 	}
 }
 
 func main() {
+	// Handle input
 	go handleTCPConnection(8080)
+
+	// Handle screen
 	go handleUDPConnection(8081)
 }
