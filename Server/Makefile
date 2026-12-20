@@ -12,7 +12,7 @@ all: $(PROGRAM)
 	$(CC) $(CFLAGS) -c $<
 
 server: server.o $(OBJECTS)
-	$(CC) $(CFLAGS) -o $@ $^
+	$(CC) $(CFLAGS) -o $@ $^ -lws2_32
 
 clean:
 	rm *.o $(PROGRAM)
