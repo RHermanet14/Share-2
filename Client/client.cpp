@@ -4,7 +4,8 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <stdlib.h>
-#include <stdio.h>
+#include <string>
+#include <iostream>
 
 #ifdef _MSC_VER
 // Need to link with Ws2_32.lib, Mswsock.lib, and Advapi32.lib
@@ -14,10 +15,10 @@
 #endif
 
 
-#define DEFAULT_BUFLEN 512
-#define DEFAULT_PORT "27015"
+const int DEFAULT_BUFLEN = 512;
+const char* DEFAULT_PORT = "27015";
 
-int __cdecl main(int argc, char **argv) 
+int main(int argc, char **argv) 
 {
     WSADATA wsaData;
     SOCKET ConnectSocket = INVALID_SOCKET;
@@ -96,17 +97,30 @@ int __cdecl main(int argc, char **argv)
 
     printf("Bytes Sent: %d\n", iResult);
 
-    // shutdown the connection since no more data will be sent
-    iResult = shutdown(ConnectSocket, SD_SEND);
-    if (iResult == SOCKET_ERROR) {
-        printf("shutdown failed with error: %d\n", WSAGetLastError());
-        closesocket(ConnectSocket);
-        WSACleanup();
-        return 1;
-    }
-
+    
+    char input[BUFSIZ];
     // Receive until the peer closes the connection
     do {
+        std::cin.getline(input, BUFSIZ);
+        if (strcmp(input, "exit") == 0) {
+            // shutdown the connection since no more data will be sent
+            iResult = shutdown(ConnectSocket, SD_SEND);
+            if (iResult == SOCKET_ERROR) {
+                printf("shutdown failed with error: %d\n", WSAGetLastError());
+                closesocket(ConnectSocket);
+                WSACleanup();
+                return 1;
+            }
+        }
+
+        iResult = send(ConnectSocket, input, (int)strlen(input), 0 );
+        if (iResult == SOCKET_ERROR) {
+            printf("send failed with error: %d\n", WSAGetLastError());
+            closesocket(ConnectSocket);
+            WSACleanup();
+            return 1;
+        }
+        printf("Bytes Sent: %d\n", iResult);
 
         iResult = recv(ConnectSocket, recvbuf, recvbuflen, 0);
         if ( iResult > 0 )

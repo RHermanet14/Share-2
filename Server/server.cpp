@@ -6,7 +6,7 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <stdlib.h>
-#include <stdio.h>
+#include <iostream>
 
 #ifdef _MSC_VER
 // Need to link with Ws2_32.lib
@@ -14,10 +14,10 @@
 // #pragma comment (lib, "Mswsock.lib")
 #endif
 
-#define DEFAULT_BUFLEN 512
-#define DEFAULT_PORT "27015"
+const int DEFAULT_BUFLEN = 512;
+const char* DEFAULT_PORT = "27015";
 
-int __cdecl main(void) 
+int main(void) 
 {
     WSADATA wsaData;
     int iResult;
@@ -99,9 +99,9 @@ int __cdecl main(void)
 
         iResult = recv(ClientSocket, recvbuf, recvbuflen, 0);
         if (iResult > 0) {
-            printf("Bytes received: %d\n", iResult);
-
-        // Echo the buffer back to the sender
+            // Print message received
+            std::cout << "Message: " << recvbuf << '\n';
+            // Echo the buffer back to the sender
             iSendResult = send( ClientSocket, recvbuf, iResult, 0 );
             if (iSendResult == SOCKET_ERROR) {
                 printf("send failed with error: %d\n", WSAGetLastError());
@@ -109,7 +109,6 @@ int __cdecl main(void)
                 WSACleanup();
                 return 1;
             }
-            printf("Bytes sent: %d\n", iSendResult);
         }
         else if (iResult == 0)
             printf("Connection closing...\n");
@@ -119,7 +118,7 @@ int __cdecl main(void)
             WSACleanup();
             return 1;
         }
-
+        memset(recvbuf, 0, sizeof(recvbuf));
     } while (iResult > 0);
 
     // shutdown the connection since we're done
